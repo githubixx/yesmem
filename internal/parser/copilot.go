@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/carsteneu/yesmem/internal/models"
 )
@@ -15,9 +14,9 @@ func isCopilotPath(path string) bool {
 }
 
 type copilotEvent struct {
-	Type      string    `json:"type"`
-	Timestamp time.Time `json:"timestamp"`
-	AgentID   string    `json:"agentId"`
+	Type      string `json:"type"`
+	Timestamp string `json:"timestamp"`
+	AgentID   string `json:"agentId"`
 	Data      struct {
 		SessionID string `json:"sessionId"`
 		Context   struct {
@@ -47,7 +46,7 @@ func (s *copilotSink) consume(line []byte) {
 		s.meta.SessionID = e.Data.SessionID
 		s.meta.Project = e.Data.Context.CWD
 		s.meta.GitBranch = e.Data.Context.Branch
-		s.meta.StartedAt = e.Timestamp
+		s.meta.StartedAt = parseTimestamp(e.Timestamp)
 	case "user.message", "assistant.message":
 		if strings.TrimSpace(e.Data.Content) == "" {
 			return
@@ -56,12 +55,15 @@ func (s *copilotSink) consume(line []byte) {
 		if role == "user" && s.meta.FirstUserMessage == "" {
 			s.meta.FirstUserMessage = e.Data.Content
 		}
+		ts := parseTimestamp(e.Timestamp)
 		s.messages = append(s.messages, models.Message{
 			SessionID: s.meta.SessionID, SourceAgent: models.SourceAgentCopilot,
 			Role: role, MessageType: "text", Content: e.Data.Content, Model: e.Data.Model,
-			Timestamp: e.Timestamp, Sequence: s.baseSeq + len(s.messages),
+			Timestamp: ts, Sequence: s.baseSeq + len(s.messages),
 		})
-		s.meta.EndedAt = e.Timestamp
+		if !ts.IsZero() {
+			s.meta.EndedAt = ts
+		}
 	}
 }
 

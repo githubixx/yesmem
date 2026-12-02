@@ -54,8 +54,10 @@ and start a new chat. Use `/hooks` to confirm that the personal YesMem hooks
 are loaded. This is separate from MCP registration; no memory tool call is needed.
 
 At the end of each agent turn YesMem indexes user and assistant text from
-the local Copilot event log. At chat start it supplies a bounded excerpt from
-the most recent session in the same project directory, even before background
+the local Copilot event log. A fresh chat receives up to eight recent user or
+assistant text messages from the most recent session in the same project
+directory (including other YesMem-supported agents). Resuming a chat does not
+replay its history. The handoff works even before background
 extraction finishes. To check it, make a decision in one chat, wait for the turn
 to finish, then open a fresh chat in that folder and ask what was decided.
 

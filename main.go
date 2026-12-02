@@ -63,8 +63,8 @@ func main() {
 	case "codemap-hook":
 		runCodemapHook()
 	case "install", "setup":
-		if len(os.Args) == 3 && os.Args[2] == "--copilot-hooks" {
-			if err := setup.ConfigureCopilotHooks(true); err != nil {
+		if hasFlag(os.Args[2:], "--copilot-hooks") {
+			if err := configureCopilotHooksOnly(os.Args[2:], true); err != nil {
 				log.Fatalf("install Copilot hooks: %s", textutil.ErrorLine(err))
 			}
 			fmt.Println("Installed personal Copilot hooks. Start a new Copilot session.")
@@ -141,10 +141,11 @@ func main() {
 	case "claudemd":
 		runClaudeMd()
 	case "uninstall":
-		if len(os.Args) == 3 && os.Args[2] == "--copilot-hooks" {
-			if err := setup.ConfigureCopilotHooks(false); err != nil {
+		if hasFlag(os.Args[2:], "--copilot-hooks") {
+			if err := configureCopilotHooksOnly(os.Args[2:], false); err != nil {
 				log.Fatalf("remove Copilot hooks: %s", textutil.ErrorLine(err))
 			}
+			fmt.Println("Personal YesMem Copilot hooks are no longer installed.")
 			break
 		}
 		if err := setup.Uninstall(); err != nil {
