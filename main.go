@@ -63,6 +63,13 @@ func main() {
 	case "codemap-hook":
 		runCodemapHook()
 	case "install", "setup":
+		if len(os.Args) == 3 && os.Args[2] == "--copilot-hooks" {
+			if err := setup.ConfigureCopilotHooks(true); err != nil {
+				log.Fatalf("install Copilot hooks: %s", textutil.ErrorLine(err))
+			}
+			fmt.Println("Installed personal Copilot hooks. Start a new Copilot session.")
+			break
+		}
 		interactive := hasFlag(os.Args[2:], "-i", "--interactive")
 		if err := setup.Run(interactive); err != nil {
 			log.Fatalf("install: %s", textutil.ErrorLine(err))
@@ -134,8 +141,21 @@ func main() {
 	case "claudemd":
 		runClaudeMd()
 	case "uninstall":
+		if len(os.Args) == 3 && os.Args[2] == "--copilot-hooks" {
+			if err := setup.ConfigureCopilotHooks(false); err != nil {
+				log.Fatalf("remove Copilot hooks: %s", textutil.ErrorLine(err))
+			}
+			break
+		}
 		if err := setup.Uninstall(); err != nil {
 			log.Fatalf("uninstall: %s", textutil.ErrorLine(err))
+		}
+	case "copilot-hook":
+		if len(os.Args) != 3 {
+			log.Fatal("usage: yesmem copilot-hook <sessionStart|agentStop|sessionEnd>")
+		}
+		if err := runCopilotHook(yesmemDataDir(), os.Args[2], os.Stdin, os.Stdout); err != nil {
+			log.Fatalf("copilot-hook: %s", textutil.ErrorLine(err))
 		}
 	case "add-docs":
 		runAddDocs(os.Args[2:])
@@ -345,6 +365,7 @@ func printUsage() {
 	fmt.Println("  micro-reminder  Output micro-reminder for UserPromptSubmit hook")
 	fmt.Println("  idle-tick       Dynamic yesmem-usage reminder via daemon (replaces micro-reminder)")
 	fmt.Println("  install         Interactive install wizard")
+	fmt.Println("  setup --copilot-hooks / uninstall --copilot-hooks   Enable / disable personal Copilot capture and handoff")
 	fmt.Println("  regenerate-narratives  Re-generate all narratives with immersive prompt")
 	fmt.Println("  bootstrap-persona     Run persona extraction [--force] [--limit N] [--all]")
 	fmt.Println("  synthesize-persona    Force re-synthesis of persona directive (uses Opus)")

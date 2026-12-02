@@ -173,6 +173,13 @@ func ParseSessionFile(path string) ([]models.Message, *SessionMeta, error) {
 // ParseAuto detects the session source from path/content and dispatches to the
 // corresponding parser, returning messages normalized into yesmem models.
 func ParseAuto(path string) ([]models.Message, *SessionMeta, error) {
+	if isCopilotPath(path) {
+		res, err := parseCopilotTail(path, 0, 0)
+		if err != nil {
+			return nil, nil, err
+		}
+		return res.Messages, res.Meta, nil
+	}
 	if isCodexPath(path) {
 		return ParseCodexSession(path)
 	}

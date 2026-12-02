@@ -12,6 +12,7 @@ import (
 const (
 	SourceAgentClaude   = "claude"
 	SourceAgentCodex    = "codex"
+	SourceAgentCopilot  = "copilot"
 	SourceAgentOpencode = "opencode"
 )
 

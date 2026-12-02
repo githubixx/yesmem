@@ -46,6 +46,29 @@ yesmem setup
 
 Or download the binary from [GitHub Releases](https://github.com/carsteneu/yesmem/releases).
 
+### VS Code: automatic memory for GitHub Copilot
+
+With YesMem installed and `yesmem` on the execution host's `PATH`, run
+`yesmem setup --copilot-hooks`. Select **Copilot** as the VS Code session target
+and start a new chat. Use `/hooks` to confirm that the personal YesMem hooks
+are loaded. This is separate from MCP registration; no memory tool call is needed.
+
+At the end of each agent turn YesMem indexes user and assistant text from
+the local Copilot event log. At chat start it supplies a bounded excerpt from
+the most recent session in the same project directory, even before background
+extraction finishes. To check it, make a decision in one chat, wait for the turn
+to finish, then open a fresh chat in that folder and ask what was decided.
+
+This opt-in installs personal [Copilot hooks](https://code.visualstudio.com/docs/agent-customization/hooks)
+under `$COPILOT_HOME/hooks` (default `~/.copilot/hooks`), so it also applies to
+local Copilot CLI sessions. `exclude_projects` applies. Tool payloads and private
+reasoning are not imported by the adapter. Conversation text enters the ordinary
+YesMem storage and configured extraction pipeline. For WSL or remote development,
+install on the host running the agent. Cloud agents, the legacy Local chat runtime,
+and inline completions are not covered. Organization policy can disable hooks.
+Use `yesmem uninstall --copilot-hooks` to stop future capture and injection;
+it does not delete already indexed history.
+
 ### Windows (via WSL2)
 
 YesMem runs natively on Linux and macOS. On Windows, install Claude Code inside [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install) and use the Linux binary. Everything works identically (Unix sockets, daemon, proxy, hooks). Native Windows support is not available yet.

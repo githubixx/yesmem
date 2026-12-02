@@ -71,6 +71,7 @@ func uninstallPreviewLines() []string {
 		"  This will remove:",
 		"  ✓ MCP server registration from settings.json + claude.json",
 		"  ✓ SessionStart hook",
+		"  ✓ Unmodified YesMem personal Copilot hooks (if installed)",
 		"  ✓ UserPromptSubmit micro-reminder",
 		"  ✓ PreToolUse hook (gotcha warnings)",
 		"  ✓ PostToolUseFailure hook (auto-learn)",
@@ -178,6 +179,10 @@ func Uninstall() error {
 		fmt.Printf("⚠ %v\n", err)
 	} else {
 		fmt.Println("✓")
+	}
+
+	if err := ConfigureCopilotHooks(false); err != nil {
+		fmt.Printf("  Cleaning Copilot hooks: %v\n", err)
 	}
 
 	fmt.Print("  Cleaning Codex config... ")

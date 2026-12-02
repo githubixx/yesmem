@@ -5,6 +5,11 @@ import (
 	"strings"
 )
 
+// ProjectExcluded applies the session indexer's exclusion rules at hook entry.
+func ProjectExcluded(list []string, project string) bool {
+	return projectExcluded(normalizeExcludedProjects(list), project, "")
+}
+
 // normalizeExcludedProject renders one project reference in the form the
 // exclusion lookup uses: trimmed, separator-cleaned and lowercased. The list is
 // written by hand in config.yaml, so a trailing separator, a doubled separator

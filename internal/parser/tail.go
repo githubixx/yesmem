@@ -207,6 +207,9 @@ func scanSession(path string, offset int64, acceptTrailingLine bool, sink lineSi
 // watermark to protect, so such a line is deferred until its terminator arrives.
 // Persist TailResult.NewOffset to make the next append incremental.
 func ParseAutoTail(path string, offset int64, baseSeq int) (*TailResult, error) {
+	if isCopilotPath(path) {
+		return parseCopilotTail(path, offset, baseSeq)
+	}
 	acceptTrailingLine := offset == 0
 
 	if isCodexPath(path) {
@@ -273,6 +276,13 @@ func FileSessionIdentity(path string) (string, error) {
 			break
 		}
 
+		if isCopilotPath(path) {
+			var e copilotEvent
+			if json.Unmarshal(line, &e) == nil && e.Type == "session.start" {
+				return e.Data.SessionID, nil
+			}
+			continue
+		}
 		var rl rawLine
 		if json.Unmarshal(line, &rl) == nil {
 			if agentID == "" && rl.AgentID != "" {
